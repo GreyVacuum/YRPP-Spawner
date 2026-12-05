@@ -435,12 +435,58 @@ DEFINE_HOOK(0x5C343C, MPCooperative_AllyTeams_SkipOpposingAI, 0x6)
 		: Continue;
 }
 
-// Keep fixed teams after the game adds its usual co-op alliances.
+// Optional opt-in auto-ally + fixed-start team enforcement.
+// Native MPCooperative::AllyTeams runs first; this hook fires just before it returns,
+// so our additions are not overwritten by the stock logic.
 DEFINE_HOOK(0x5C34D7, MPCooperative_AllyTeams_KeepFixedStarts, 0x5)
 {
 	if (!Spawner::Enabled)
 		return 0;
 
+	const auto pConfig = Spawner::GetConfig();
+
+	// --- Opt-in auto-ally: human-to-human, AI-to-AI ---
+	if (pConfig->CooperativeAutoAllyPlayer || pConfig->CooperativeAutoAllyAI)
+	{
+		const auto pScenario = ScenarioClass::Instance;
+		const int count = HouseClass::Array.Count;
+
+		for (int i = 0; i < count; ++i)
+		{
+			const auto pHouse1 = HouseClass::Array.GetItem(i);
+			if (!pHouse1 || pHouse1->Type->MultiplayPassive)
+				continue;
+
+			const bool isHuman = pHouse1->IsHumanPlayer;
+			const bool autoAlly = isHuman
+				? pConfig->CooperativeAutoAllyPlayer
+				: pConfig->CooperativeAutoAllyAI;
+			if (!autoAlly)
+				continue;
+
+			// Observer humans (StartingPoint == -1) don't auto-ally with anyone.
+			if (isHuman && pHouse1->StartingPoint == -1)
+				continue;
+
+			for (int j = i + 1; j < count; ++j)
+			{
+				const auto pHouse2 = HouseClass::Array.GetItem(j);
+				if (!pHouse2 || pHouse2->Type->MultiplayPassive)
+					continue;
+
+				if (pHouse2->IsHumanPlayer != isHuman)
+					continue;
+
+				if (isHuman && pHouse2->StartingPoint == -1)
+					continue;
+
+				pHouse1->Allies.Add(pHouse2->ArrayIndex);
+				pHouse2->Allies.Add(pHouse1->ArrayIndex);
+			}
+		}
+	}
+
+	// --- Fixed-start enforcement always runs (covers both default and opt-in). ---
 	ApplyFixedCooperativeStartAlliances(std::ssize(ScenarioClass::Instance->HouseIndices));
 	return 0;
 }

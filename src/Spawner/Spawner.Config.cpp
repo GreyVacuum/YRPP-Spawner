@@ -51,6 +51,8 @@ void SpawnerConfig::LoadFromINIFile(CCINIClass* pINI)
 		FogOfWar           = pINI->ReadBool(pSettingsSection, "FogOfWar", FogOfWar);
 		MCVRedeploy        = pINI->ReadBool(pSettingsSection, "MCVRedeploy", MCVRedeploy);
 		SpecialHouseIsAlly = pINI->ReadBool(pSettingsSection, "SpecialHouseIsAlly", SpecialHouseIsAlly);
+		CooperativeAutoAllyPlayer = pINI->ReadBool(pSettingsSection, "CooperativeAutoAllyPlayer", CooperativeAutoAllyPlayer);
+		CooperativeAutoAllyAI    = pINI->ReadBool(pSettingsSection, "CooperativeAutoAllyAI", CooperativeAutoAllyAI);
 		CooperativeDescription = pINI->ReadBool(pSettingsSection, "CooperativeDescription", CooperativeDescription);
 
 		if (INIClassExt::ReadString_WithoutAresHook(pINI, pSettingsSection, "UIGameMode", "", Main::readBuffer, sizeof(Main::readBuffer)) > 0)
