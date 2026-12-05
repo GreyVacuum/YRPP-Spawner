@@ -96,6 +96,8 @@ public:
 	bool MCVRedeploy;
 	wchar_t UIGameMode[60];
 	bool SpecialHouseIsAlly;
+	bool CooperativeAutoAllyPlayer;
+	bool CooperativeAutoAllyAI;
 
 	// SaveGame Options
 	bool LoadSaveGame;
@@ -174,6 +176,8 @@ public:
 		, MCVRedeploy { true }
 		, UIGameMode { L"" }
 		, SpecialHouseIsAlly { true }
+		, CooperativeAutoAllyPlayer { false }
+		, CooperativeAutoAllyAI { false }
 
 		// SaveGame
 		, LoadSaveGame { false }
