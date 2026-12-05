@@ -35,6 +35,24 @@
 // standard non-tournament MPScore dialog sub_5C98A0 only writes slot 0.
 static constexpr int ScoreGameSlot = 0;
 
+// Engine MP score array populated by sub_5C98A0 (0x5C98A0), the same data
+// source as the in-game score screen. Each entry is 0x70 bytes. The per-game
+// arrays support up to 4 accumulated games; standard screens only fill slot 0.
+struct MPScoreEntryClass
+{
+	wchar_t Name[20];  // 0x00
+	int Scheme;        // 0x28
+	int Wins;          // 0x2C
+	int Lost[4];       // 0x30
+	int Kills[4];      // 0x40
+	int Built[4];      // 0x50
+	int Score[4];      // 0x60
+};
+static_assert(sizeof(MPScoreEntryClass) == 0x70, "Invalid size.");
+
+static MPScoreEntryClass* const MPScores = reinterpret_cast<MPScoreEntryClass*>(0xA8D1FC);
+static int* const MPScoreCount = reinterpret_cast<int*>(0xA8D580);
+
 bool __forceinline IsStatisticsEnabled()
 {
 	if (Spawner::Enabled && !SessionClass::IsCampaign())
@@ -45,7 +63,7 @@ bool __forceinline IsStatisticsEnabled()
 
 static void WriteDTALog()
 {
-	if (!Spawner::Active)
+	if (!Spawner::Enabled)
 		return;
 
 	if (!Spawner::GetConfig()->GenerateStatistics)
@@ -60,7 +78,7 @@ static void WriteDTALog()
 	// Read from the SessionClass::MPScores array populated by sub_5C98A0, the
 	// same data source as the in-game score screen. The array is filled after
 	// MPScore_InitDialog (0x5C9D42) calls sub_5C98A0.
-	const int count = SessionClass::MPScoreCount;
+	const int count = *MPScoreCount;
 
 	// Walk HouseClass::Array in the same order as sub_5C98A0 to map each
 	// MPScores entry back to its HouseClass, so we can tell human players
@@ -79,7 +97,7 @@ static void WriteDTALog()
 		if (scoreIndex >= count)
 			break;
 
-		const auto& entry = SessionClass::MPScores[scoreIndex];
+		const auto& entry = MPScores[scoreIndex];
 
 		const wchar_t* display_name = pHouse->IsHumanPlayer
 			? entry.Name : L"Computer";
