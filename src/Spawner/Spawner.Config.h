@@ -151,6 +151,7 @@ public:
 	bool ContinueWithoutHumans;
 	bool DefeatedBecomesObserver;
 	bool Observer_ShowAIOnSidebar;
+	bool ShowLoadingProgress;
 	bool DisableChat;
 
 	SpawnerConfig() // default values
@@ -249,6 +250,7 @@ public:
 		, ContinueWithoutHumans { false }
 		, DefeatedBecomesObserver { false }
 		, Observer_ShowAIOnSidebar { false }
+		, ShowLoadingProgress { true }
 		, DisableChat { false }
 	{ }
 
