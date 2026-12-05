@@ -18,6 +18,7 @@
 */
 
 #include "Spawner.h"
+#include <Replay/ReplaySystem.h>
 
 #include <CCFileClass.h>
 #include <FPSCounter.h>
@@ -55,7 +56,9 @@ static int* const MPScoreCount = reinterpret_cast<int*>(0xA8D580);
 
 bool __forceinline IsStatisticsEnabled()
 {
-	if (Spawner::Enabled && !SessionClass::IsCampaign())
+	// Never in a launch made to watch a replay: watching a game to its win/lose screen, or finishing
+	// one taken over from playback, would otherwise overwrite the real stats.dmp.
+	if (Spawner::Enabled && !SessionClass::IsCampaign() && !ReplaySystem::IsPlaybackRequested())
 		return Main::GetConfig()->WriteStatistics || Spawner::GetConfig()->WriteStatistics;
 
 	return false;
@@ -131,11 +134,14 @@ static void WriteDTALog()
 // Write stats.dmp
 DEFINE_HOOK(0x6C856C, SendStatisticsPacket_WriteStatisticsDump, 0x5)
 {
+	GET(void*, buf, EAX);
+	const int lengthOfPacket = *reinterpret_cast<int*>(0xB0BD90);
+
+	// A recording keeps the packet whether or not stats.dmp is written.
+	ReplaySystem::RecordStatisticsPacket(buf, lengthOfPacket);
+
 	if (IsStatisticsEnabled())
 	{
-		GET(void*, buf, EAX);
-		int lengthOfPacket = *reinterpret_cast<int*>(0xB0BD90);
-
 		CCFileClass statsFile = CCFileClass("stats.dmp");
 		if (statsFile.Open(FileAccessMode::Write))
 		{
@@ -268,11 +274,20 @@ DEFINE_HOOK(0x6C882A, RegisterGameEndTime_CorrectDuration, 0x6)
 	return 0;
 }
 
+// The engine only counts captured buildings and crates in Internet games; count them in every
+// recorded game. Score tracking only.
+bool __forceinline ShouldCountForStatistics()
+{
+	return IsStatisticsEnabled()
+		|| SessionClass::Instance.GameMode == GameMode::Internet
+		|| ReplaySystem::IsRecordingActive();
+}
+
 DEFINE_HOOK(0x448524, BuildingClass_Captured_SendStatistics, 0x7)
 {
 	enum { Send = 0x44852D, DontSend = 0x448559 };
 
-	return IsStatisticsEnabled() || (SessionClass::Instance.GameMode == GameMode::Internet)
+	return ShouldCountForStatistics()
 		? Send
 		: DontSend;
 }
