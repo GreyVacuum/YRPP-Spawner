@@ -41,6 +41,8 @@
 
 #include <cassert>
 
+#include <UI/Hooks.LoadingScreen.h>
+
 #if !defined(IS_HARDENED_VER) && !defined(IS_CNCNET_YR_VER)
 bool Spawner::Enabled = false;
 #endif
@@ -202,6 +204,10 @@ bool Spawner::StartScenario(const char* pScenarioName)
 		if (!pSession->MPGameMode)
 			pSession->MPGameMode = MPGameModeClass::Get(1);
 	}
+
+	// Preload the co-op loading screen briefing from MISSIONMD.INI.
+	// Requires MPGameMode to be set (cooperative check inside).
+	UI_PreloadCooperativeLoadingBriefing();
 
 	{ // Set Options
 		pGameModeOptions->MPModeIndex       = Spawner::Config->MPModeIndex;
