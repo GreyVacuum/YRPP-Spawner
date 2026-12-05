@@ -150,6 +150,7 @@ public:
 	bool AINamesByDifficulty;
 	bool ContinueWithoutHumans;
 	bool DefeatedBecomesObserver;
+	bool CivilWarMode;
 	bool Observer_ShowAIOnSidebar;
 	bool DisableChat;
 
@@ -248,6 +249,7 @@ public:
 		, AINamesByDifficulty { false }
 		, ContinueWithoutHumans { false }
 		, DefeatedBecomesObserver { false }
+		, CivilWarMode { false }
 		, Observer_ShowAIOnSidebar { false }
 		, DisableChat { false }
 	{ }

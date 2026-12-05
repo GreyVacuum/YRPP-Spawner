@@ -169,11 +169,52 @@ DEFINE_HOOK(0x4FC262, HouseClass__MPlayerDefeated_SkipObserver, 0x6)
 
 DEFINE_HOOK(0x4FC551, HouseClass__MPlayerDefeated_NoEnemies, 0x5)
 {
+	// The original game has already determined that no enemies remain:
+	// every alive non-passive house is mutually allied with all the others.
 	enum { ProcEpilogue = 0x4FC6BC };
 
 	if (!MPlayerDefeated::pThis)
 		return 0;
 
+	// CivilWarMode: instead of ending the match,
+	// turn the surviving allies against each other.
+	// MPlayerDefeated::pThis is already flagged as Defeated at this point,
+	// so it is not counted among the survivors.
+	if (Spawner::GetConfig()->CivilWarMode)
+	{
+		int aliveCount = 0;
+		for (const auto pHouse : HouseClass::Array)
+		{
+			if (!pHouse->Defeated && !pHouse->Type->MultiplayPassive)
+				aliveCount++;
+		}
+
+		if (aliveCount >= 2)
+		{
+			Debug::Log("MPlayer_Defeated() - No enemies left, starting civil war among remaining %d houses\n", aliveCount);
+
+			for (const auto pEnemyA : HouseClass::Array)
+			{
+				if (pEnemyA->Defeated || pEnemyA->Type->MultiplayPassive)
+					continue;
+
+				for (const auto pEnemyB : HouseClass::Array)
+				{
+					if (pEnemyB->Defeated || pEnemyB->Type->MultiplayPassive || pEnemyB == pEnemyA)
+						continue;
+
+					pEnemyA->MakeEnemy(pEnemyB, false);
+				}
+			}
+
+			if (Spawner::GetConfig()->DefeatedBecomesObserver)
+				MPlayerDefeated::pThis->MakeObserver();
+
+			return ProcEpilogue;
+		}
+	}
+
+	// Original behavior: check if the defeated player has a living ally
 	for (const auto pHouse : HouseClass::Array)
 	{
 		if (pHouse->Defeated || pHouse == MPlayerDefeated::pThis || pHouse->Type->MultiplayPassive)
