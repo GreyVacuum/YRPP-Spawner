@@ -72,6 +72,7 @@
     <!-- UI -->
     <ClCompile Include="$(ThisDir)\src\UI\Hooks.Cooperative.cpp" />
     <ClCompile Include="$(ThisDir)\src\UI\Hooks.DialogsEscape.cpp" />
+    <ClCompile Include="$(ThisDir)\src\UI\Hooks.LoadingScreen.cpp" />
     <ClCompile Include="$(ThisDir)\src\UI\Hooks.SaveButton.cpp" />
     <!-- Utilities -->
     <ClCompile Include="$(ThisDir)\src\Utilities\Debug.cpp" />
@@ -99,6 +100,7 @@
     <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.Config.h" />
     <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.h" />
     <!-- UI -->
+    <ClInclude Include="$(ThisDir)\src\UI\Hooks.LoadingScreen.h" />
     <!-- Utilities -->
     <ClInclude Include="$(ThisDir)\src\Utilities\Debug.h" />
     <ClInclude Include="$(ThisDir)\src\Utilities\DumperTypes.h" />
