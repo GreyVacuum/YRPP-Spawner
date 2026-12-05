@@ -50,7 +50,13 @@ void LatencyLevel::Apply(LatencyLevelEnum newLatencyLevel)
 
 	CurentLatencyLevel = newLatencyLevel;
 	NewFrameSendRate = static_cast<unsigned char>(newLatencyLevel);
+
+	// Native behaviour, matches yr-patches protocol_zero_c.c LatencyMode_Apply:
+	// the protocol-0 latency adaptation re-pins the network frame rate to 60.
+	// Do NOT route this through the spawner MaxFPS presets -- RequestedFPS /
+	// PreCalcFrameRate are netcode- and speed-control-owned.
 	Game::Network::PreCalcFrameRate = 60;
+
 	Game::Network::PreCalcMaxAhead = GetMaxAhead(newLatencyLevel);
 
 	MessageListClass::Instance.PrintMessage(GetLatencyMessage(newLatencyLevel), (int)(RulesClass::Instance->MessageDelay * 900), ColorScheme::White, true);
