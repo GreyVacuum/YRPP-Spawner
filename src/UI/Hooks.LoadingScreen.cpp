@@ -333,9 +333,24 @@ DEFINE_HOOK(0x554022, LoadProgressMgr_Draw_NativeBriefingTopLeft, 0x5)
 
 	RectangleStruct topRect = GetBriefingRect(true);
 
-	// The original flow expands the text rect by 4px (sub_72A9E0(rect, -4))
+	// Measure the text with the game's own font handler. The original flow
+	// sizes the shadow rect to the measured text height (sub_42E410), while
+	// the text itself is drawn in the full slot rect.
+	int textWidth = 0;
+	int textHeight = 0;
+	using MeasureTextFunc = char(__thiscall*)(void*, const wchar_t*, int*, int*, int);
+	reinterpret_cast<MeasureTextFunc>(0x433CF0)(
+		*reinterpret_cast<void**>(0x89C4D0), pText, &textWidth, &textHeight, topRect.Width);
+
+	// Nothing measured means the text cannot be drawn this frame. Skip the
+	// shadow as well so it never shows up without the text.
+	if (textHeight <= 0)
+		return 0;
+
+	// The original flow expands the measured text rect by 4px (sub_72A9E0(rect, -4))
 	// and draws a shadow (sub_621B80) before the text itself.
 	RectangleStruct shadowRect = topRect;
+	shadowRect.Height = textHeight;
 	shadowRect.X -= 4;
 	shadowRect.Y -= 4;
 	shadowRect.Width += 8;
