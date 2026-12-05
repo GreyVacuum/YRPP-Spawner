@@ -243,7 +243,7 @@ public:
 		, SpecialHouseIsAlly { true }
 		, CooperativeAutoAllyPlayer { false }
 		, CooperativeAutoAllyAI { false }
-		, CooperativeDescription { false }
+		, CooperativeDescription { true }
 
 		// SaveGame
 		, LoadSaveGame { false }
